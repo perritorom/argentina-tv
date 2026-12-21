@@ -5,8 +5,8 @@
     "poster": "https://placehold.co/300x450?text=TV+Publica",
     "description": "Canal público nacional argentino.",
     "stream": {
-      "ytId": "0qw0B-ybyVA",
-      "name": "YouTube"
+      "externalUrl": "https://vmf.edge-apps.net/embed/live.php?autoplay=false&mute=false%22&streamname=c7live01-20034",
+      "name": "TV Pública · reproductor oficial en vivo"
     }
   },
   {
