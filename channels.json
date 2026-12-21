@@ -55,7 +55,10 @@
     "name": "Canal 26",
     "poster": "https://placehold.co/300x450?text=Canal+26",
     "description": "Canal argentino de noticias.",
-    "stream": null
+    "stream": {
+      "ytId": "l1URu_n4qb4",
+      "name": "YouTube"
+    }
   },
   {
     "id": "argentina-tv:c5n",
