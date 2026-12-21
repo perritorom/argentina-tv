@@ -2,11 +2,11 @@
   {
     "id": "argentina-tv:tv-publica",
     "name": "Canal 7",
-    "poster": "https://placehold.co/300x450?text=TV+Publica",
-    "description": "Canal 7 de Argentina (TV Pública).",
+    "poster": "https://graph.facebook.com/TVPublica/picture?width=200",
+    "description": "TV Pública Argentina · señal en vivo",
     "stream": {
-      "externalUrl": "https://www.canal7.com.ar/vivo/",
-      "name": "Canal 7 · Vivo oficial"
+      "url": "https://g1.proy-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8",
+      "name": "Canal 7 · En vivo"
     }
   },
   {
