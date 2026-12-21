@@ -1,44 +1,32 @@
 # Argentina TV para Stremio
 
-Addon personal no listado para organizar canales argentinos y otras fuentes compatibles con Stremio.
+Addon personal no listado con un panel privado para administrar canales.
 
-## Estado
+## Panel de administración
 
-- Catálogo de canales editable.
-- Cada canal puede tener una fuente opcional.
-- El addon no se publica en el catálogo comunitario de Stremio.
-- Render entrega una URL pública: no estar listado no equivale a tener contraseña. Cualquiera que conozca la URL puede acceder al addon.
-- Solo se deben agregar transmisiones propias, oficiales o cuyo uso esté autorizado.
+Abrí `https://TU-SERVICIO.onrender.com/admin`. El acceso usa autenticación HTTP básica:
+- Usuario: `admin`
+- Contraseña: el valor configurado en Render como `ADMIN_PASSWORD`
 
-## Tipos de fuente admitidos
+El panel guarda cambios en `channels.json` mediante la API de GitHub. Render detecta el commit y vuelve a desplegar automáticamente.
 
-En `channels.js`, cada canal puede incluir una propiedad `stream` con una de estas formas:
+## Variables de entorno requeridas en Render
 
-```js
-stream: { url: "https://servidor/stream.m3u8", name: "En vivo" }
-```
+- `ADMIN_PASSWORD`: contraseña larga y única para el panel.
+- `GITHUB_TOKEN`: token fine-grained de GitHub limitado a este repositorio, con permiso **Contents: Read and write**.
 
-```js
-stream: { ytId: "ID_DE_YOUTUBE", name: "YouTube" }
-```
+No publiques ni compartas estos valores. Si el token se filtra, revocalo desde GitHub.
 
-```js
-stream: { externalUrl: "https://sitio-oficial.example/vivo", name: "Abrir sitio oficial" }
-```
+## Fuentes compatibles
 
-Una página web normal no necesariamente es una URL de video reproducible directamente. El soporte de formatos y protocolos depende de la aplicación Stremio.
+Cada canal puede tener:
+- `stream: { "url": "https://...", "name": "En vivo" }` para una URL directa compatible.
+- `stream: { "ytId": "ID_DE_YOUTUBE", "name": "YouTube" }` para un ID de YouTube.
+- `stream: { "externalUrl": "https://...", "name": "Abrir página" }` para abrir una página externa.
+- `stream: null` para dejar el canal sin fuente.
 
-## Editar canales
+Agregá únicamente fuentes propias, oficiales o cuyo uso esté autorizado. Una página web común no siempre es un video reproducible dentro de Stremio.
 
-Cada entrada tiene `id`, `name`, `poster`, `description` y `stream`. Para agregar un canal, duplicá una entrada y asignale un ID único que comience con `argentina-tv:`. Para dejarlo en el catálogo sin reproducción, usá `stream: null`.
+## Instalación y ejecución
 
-## Ejecutar localmente
-
-Requiere Node.js 18 o superior.
-
-```bash
-npm install
-npm start
-```
-
-El manifiesto estará disponible en `http://localhost:7000/manifest.json`.
+Requiere Node.js 18 o superior. Ejecutar `npm install` y `npm start`.
