@@ -42,7 +42,10 @@
     "name": "NET TV",
     "poster": "https://placehold.co/300x450?text=NET+TV",
     "description": "Canal de televisión abierta argentino.",
-    "stream": null
+    "stream": {
+      "url": "https://unlimited1-us.dps.live/nettv/nettv.smil/playlist.m3u8",
+      "name": "NET TV · En vivo"
+    }
   },
   {
     "id": "argentina-tv:canal-26",
