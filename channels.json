@@ -66,5 +66,15 @@
       "ytId": "rZtTUCxpPuI",
       "name": "YouTube"
     }
+  },
+  {
+    "id": "argentina-tv:cronica",
+    "name": "Crónica",
+    "poster": "https://commons.wikimedia.org/wiki/File:Cr%C3%B3nica-logo.svg",
+    "description": "Crónica Señal en vivo",
+    "stream": {
+      "ytId": "hw4uHyct4vg",
+      "name": "YouTube"
+    }
   }
 ]
