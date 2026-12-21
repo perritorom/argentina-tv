@@ -2,7 +2,7 @@
   "name": "argentina-tv",
   "version": "1.0.0",
   "private": true,
-  "description": "Addon de canales nacionales argentinos para Stremio",
+  "description": "Addon personal de canales argentinos para Stremio con panel de administración",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -11,6 +11,7 @@
     "node": ">=18"
   },
   "dependencies": {
+    "express": "^4.21.2",
     "stremio-addon-sdk": "^1.6.10"
   }
 }
