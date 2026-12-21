@@ -62,6 +62,9 @@
     "name": "C5N",
     "poster": "https://placehold.co/300x450?text=Canal",
     "description": "C5N · señal en vivo",
-    "stream": null
+    "stream": {
+      "ytId": "rZtTUCxpPuI",
+      "name": "YouTube"
+    }
   }
 ]
