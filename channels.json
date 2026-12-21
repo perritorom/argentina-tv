@@ -14,7 +14,10 @@
     "name": "El Nueve",
     "poster": "https://placehold.co/300x450?text=El+Nueve",
     "description": "Canal de televisión abierta argentino.",
-    "stream": null
+    "stream": {
+      "ytId": "yGLVhAklLyM",
+      "name": "El Nueve · En vivo"
+    }
   },
   {
     "id": "argentina-tv:telefe",
