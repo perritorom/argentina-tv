@@ -76,5 +76,15 @@
       "ytId": "hw4uHyct4vg",
       "name": "YouTube"
     }
+  },
+  {
+    "id": "argentina-tv:ln",
+    "name": "LN+",
+    "poster": "https://placehold.co/300x450?text=Canal",
+    "description": "Canal público nacional argentino.",
+    "stream": {
+      "ytId": "FEWZjXJ7M0c",
+      "name": "YouTube"
+    }
   }
 ]
