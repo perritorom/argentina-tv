@@ -59,15 +59,9 @@
   },
   {
     "id": "argentina-tv:c5n",
-    "type": "tv",
     "name": "C5N",
+    "poster": "https://placehold.co/300x450?text=Canal",
     "description": "C5N · señal en vivo",
-    "poster": "",
-    "background": "",
-    "logo": "",
-    "stream": {
-      "ytId": "j6oh4Kqz3UM",
-      "name": "C5N · En vivo"
-    }
+    "stream": null
   }
 ]
