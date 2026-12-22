@@ -1,0 +1,93 @@
+[
+  {
+    "id": "argentina-tv:tv-publica",
+    "name": "Canal 7",
+    "poster": "https://graph.facebook.com/TVPublica/picture?width=200",
+    "description": "TV Pública Argentina · señal en vivo",
+    "stream": {
+      "url": "https://g1.proy-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8",
+      "name": "Canal 7 · En vivo"
+    }
+  },
+  {
+    "id": "argentina-tv:canal-9",
+    "name": "El Nueve",
+    "poster": "https://placehold.co/300x450?text=El+Nueve",
+    "description": "Canal de televisión abierta argentino.",
+    "stream": {
+      "ytId": "yGLVhAklLyM",
+      "name": "El Nueve · En vivo"
+    }
+  },
+  {
+    "id": "argentina-tv:telefe",
+    "name": "Telefe",
+    "poster": "https://placehold.co/300x450?text=Telefe",
+    "description": "Canal de televisión abierta argentino.",
+    "stream": null
+  },
+  {
+    "id": "argentina-tv:eltrece",
+    "name": "eltrece",
+    "poster": "https://placehold.co/300x450?text=eltrece",
+    "description": "Canal de televisión abierta argentino.",
+    "stream": null
+  },
+  {
+    "id": "argentina-tv:america",
+    "name": "América",
+    "poster": "https://placehold.co/300x450?text=America",
+    "description": "Canal de televisión abierta argentino.",
+    "stream": null
+  },
+  {
+    "id": "argentina-tv:net-tv",
+    "name": "NET TV",
+    "poster": "https://placehold.co/300x450?text=NET+TV",
+    "description": "Canal de televisión abierta argentino.",
+    "stream": {
+      "url": "https://unlimited1-us.dps.live/nettv/nettv.smil/playlist.m3u8",
+      "name": "NET TV · En vivo"
+    }
+  },
+  {
+    "id": "argentina-tv:canal-26",
+    "name": "Canal 26",
+    "poster": "https://placehold.co/300x450?text=Canal+26",
+    "description": "Canal argentino de noticias.",
+    "stream": {
+      "ytId": "l1URu_n4qb4",
+      "name": "YouTube"
+    }
+  },
+  {
+    "id": "argentina-tv:c5n",
+    "name": "C5N",
+    "poster": "https://placehold.co/300x450?text=Canal",
+    "description": "C5N · señal en vivo",
+    "stream": {
+      "ytId": "rZtTUCxpPuI",
+      "name": "YouTube"
+    }
+  },
+  {
+    "id": "argentina-tv:cronica",
+    "name": "Crónica",
+    "poster": "https://commons.wikimedia.org/wiki/File:Cr%C3%B3nica-logo.svg",
+    "description": "Crónica Señal en vivo",
+    "stream": {
+      "ytId": "hw4uHyct4vg",
+      "name": "YouTube"
+    }
+  },
+  {
+    "id": "argentina-tv:ln",
+    "name": "LN+",
+    "poster": "https://placehold.co/300x450?text=Canal",
+    "description": "Canal público nacional argentino.",
+    "stream": {
+      "ytId": "FEWZjXJ7M0c",
+      "name": "YouTube"
+    }
+  }
+]
