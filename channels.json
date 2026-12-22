@@ -23,10 +23,10 @@
     "id": "argentina-tv:telefe",
     "name": "Telefe",
     "poster": "https://placehold.co/300x450?text=Telefe",
-    "description": "Señal en vivo desde el sitio oficial de Telefe.",
+    "description": "Señal oficial; el addon intenta resolver el reproductor en vivo.",
     "stream": {
-      "externalUrl": "https://www.mitelefe.com/telefe-en-vivo",
-      "name": "Telefe · Abrir señal oficial"
+      "telefe": true,
+      "name": "Telefe · En vivo"
     }
   },
   {
