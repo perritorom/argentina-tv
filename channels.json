@@ -23,10 +23,10 @@
     "id": "argentina-tv:telefe",
     "name": "Telefe",
     "poster": "https://placehold.co/300x450?text=Telefe",
-    "description": "Señal oficial de Telefe · resolución dinámica de la playlist.",
+    "description": "Transmisión en vivo del canal oficial verificado de Telefe.",
     "stream": {
-      "telefe": true,
-      "name": "Telefe · En vivo"
+      "ytId": "bfxCwvFOd9c",
+      "name": "Telefe · En vivo (YouTube oficial)"
     }
   },
   {
