@@ -23,10 +23,10 @@
     "id": "argentina-tv:telefe",
     "name": "Telefe",
     "poster": "https://placehold.co/300x450?text=Telefe",
-    "description": "Señal oficial de Telefe. La página se abre fuera del reproductor de Stremio.",
+    "description": "Señal oficial de Telefe · resolución dinámica de la playlist.",
     "stream": {
-      "externalUrl": "https://www.mitelefe.com/telefe-en-vivo",
-      "name": "Telefe · Ver señal oficial"
+      "telefe": true,
+      "name": "Telefe · En vivo"
     }
   },
   {
