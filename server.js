@@ -33,15 +33,68 @@ builder.defineMetaHandler(({ type, id }) => {
   } });
 });
 
-builder.defineStreamHandler(({ type, id }) => {
-  if (type !== "tv") return Promise.resolve({ streams: [] });
+async function resolveTelefeStream() {
+  const pageUrl = "https://www.mitelefe.com/telefe-en-vivo";
+  const pageResponse = await fetch(pageUrl, { headers: { "User-Agent": "Mozilla/5.0 ArgentinaTVAddon/1.0" } });
+  if (!pageResponse.ok) throw new Error("Telefe no respondió la página oficial (HTTP " + pageResponse.status + ").");
+  const html = await pageResponse.text();
+  const playerMatch = html.match(/data-player-url=["']([^"']+)["']/i);
+  if (!playerMatch) throw new Error("No se encontró el reproductor oficial de Telefe.");
+  const playerUrl = playerMatch[1].replace(/&amp;/g, "&");
+  const parsedPlayerUrl = new URL(playerUrl);
+  if (!["mitelefe.com", "www.mitelefe.com", "dailymotion.com", "www.dailymotion.com"].includes(parsedPlayerUrl.hostname)) {
+    throw new Error("La página devolvió una fuente de video no reconocida.");
+  }
+
+  const headers = {
+    "Origin": "https://mitelefe.com",
+    "Referer": pageUrl,
+    "Content-Type": "application/json",
+    "User-Agent": "Mozilla/5.0 ArgentinaTVAddon/1.0"
+  };
+  const tokenResponse = await fetch("https://mitelefe.com/vidya/tokenize", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ url: playerUrl })
+  });
+  if (!tokenResponse.ok) throw new Error("El servicio oficial de Telefe no autorizó la reproducción (HTTP " + tokenResponse.status + ").");
+  const tokenData = await tokenResponse.json();
+  const hlsUrl = typeof tokenData === "string" ? tokenData : tokenData && tokenData.url;
+  if (typeof hlsUrl !== "string" || !/^https:\/\//i.test(hlsUrl) || !/\.m3u8(?:[?#]|$)/i.test(hlsUrl)) {
+    throw new Error("Telefe no devolvió una playlist HLS compatible.");
+  }
+  const playlistUrl = new URL(hlsUrl);
+  if (!["mdstrm.com", "cdn.mdstrm.com"].some(host => playlistUrl.hostname === host || playlistUrl.hostname.endsWith("." + host))) {
+    throw new Error("La playlist devuelta no pertenece al proveedor esperado.");
+  }
+  const check = await fetch(hlsUrl, { method: "HEAD", headers: { "Origin": headers.Origin, "Referer": headers.Referer, "User-Agent": headers["User-Agent"] } });
+  if (!check.ok) throw new Error("La playlist de Telefe no está disponible (HTTP " + check.status + ").");
+  return { url: hlsUrl, requestHeaders: { "Origin": headers.Origin, "Referer": headers.Referer, "User-Agent": headers["User-Agent"] } };
+}
+
+builder.defineStreamHandler(async ({ type, id }) => {
+  if (type !== "tv") return { streams: [] };
   const channel = channels.find(item => item.id === id);
-  if (!channel || !channel.stream) return Promise.resolve({ streams: [] });
-  return Promise.resolve({ streams: [{
+  if (!channel || !channel.stream) return { streams: [] };
+  if (channel.stream.telefe === true) {
+    try {
+      const resolved = await resolveTelefeStream();
+      return { streams: [{
+        url: resolved.url,
+        name: "Telefe · En vivo",
+        description: "Señal oficial de Telefe resuelta dinámicamente.",
+        behaviorHints: { proxyHeaders: { request: resolved.requestHeaders } }
+      }] };
+    } catch (error) {
+      console.error("[Telefe] No se pudo resolver la señal:", error.message);
+      return { streams: [] };
+    }
+  }
+  return { streams: [{
     ...channel.stream,
     name: channel.stream.name || channel.name,
     description: channel.stream.description || `Fuente configurada para ${channel.name}`
-  }] });
+  }] };
 });
 
 const app = express();
