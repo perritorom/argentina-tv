@@ -156,8 +156,14 @@ builder.defineStreamHandler(async ({ type, id }) => {
         behaviorHints: { notWebReady: true, proxyHeaders: { request: resolved.requestHeaders } }
       }] };
     } catch (error) {
-      console.error("[Telefe] No se pudo resolver la señal:", error.message);
-      return { streams: [] };
+      console.error("[Telefe] No se pudo resolver la señal oficial por HLS:", error.message);
+      // Official Telefe YouTube live as a standards-based fallback. This keeps
+      // the channel visible in Stremio without scraping or replaying temporary tokens.
+      return { streams: [{
+        ytId: "bfxCwvFOd9c",
+        name: "Telefe · En vivo (YouTube oficial)",
+        description: "Transmisión publicada por el canal verificado de Telefe."
+      }] };
     }
   }
   return { streams: [{
