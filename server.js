@@ -36,30 +36,21 @@ builder.defineMetaHandler(({ type, id }) => {
 function requestDailymotion(url, options = {}) {
   return new Promise((resolve, reject) => {
     const https = require("node:https");
-    const agent = new https.Agent({
-      keepAlive: false,
-      secureOptions: require("node:crypto").constants.SSL_OP_NO_TICKET
-    });
+    // Use Node's normal TLS configuration. Setting SSL_OP_NO_TICKET here
+    // would do the opposite of Streamlink's compatibility fix.
     const request = https.request(url, {
       method: options.method || "GET",
-      headers: options.headers || {},
-      agent
+      headers: options.headers || {}
     }, response => {
       const chunks = [];
       response.on("data", chunk => chunks.push(chunk));
-      response.on("end", () => {
-        agent.destroy();
-        resolve({
-          statusCode: response.statusCode || 0,
-          body: Buffer.concat(chunks).toString("utf8")
-        });
-      });
+      response.on("end", () => resolve({
+        statusCode: response.statusCode || 0,
+        body: Buffer.concat(chunks).toString("utf8")
+      }));
     });
     request.setTimeout(15000, () => request.destroy(new Error("Tiempo de espera agotado al conectar con Dailymotion.")));
-    request.on("error", error => {
-      agent.destroy();
-      reject(error);
-    });
+    request.on("error", reject);
     request.end();
   });
 }
@@ -82,7 +73,8 @@ async function resolveTelefeStream() {
     const idMatch = parsedPlayerUrl.pathname.match(/\/(?:embed\/video|video|live)\/([A-Za-z0-9]+)/i);
     if (!idMatch) throw new Error("No se pudo identificar el video público de Dailymotion.");
     const metadataUrl = new URL("https://www.dailymotion.com/player/metadata/video/" + encodeURIComponent(idMatch[1]));
-    metadataUrl.searchParams.set("embedder", pageUrl);
+    // Streamlink only sends "embedder" when starting from an embedder page.
+    // Telefe already supplies a direct /video/<id> URL, so don't add it here.
     // Dailymotion can reject TLS sessions that use session tickets.
     // Match the compatibility fix used by Streamlink's public plugin.
     const dmResponse = await requestDailymotion(metadataUrl.toString(), {
