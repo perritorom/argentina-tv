@@ -35,22 +35,50 @@ builder.defineMetaHandler(({ type, id }) => {
 
 async function resolveTelefeStream() {
   const pageUrl = "https://www.mitelefe.com/telefe-en-vivo";
-  const pageResponse = await fetch(pageUrl, { headers: { "User-Agent": "Mozilla/5.0 ArgentinaTVAddon/1.0" } });
+  const userAgent = "Mozilla/5.0 ArgentinaTVAddon/1.0";
+  const pageResponse = await fetch(pageUrl, { headers: { "User-Agent": userAgent } });
   if (!pageResponse.ok) throw new Error("Telefe no respondió la página oficial (HTTP " + pageResponse.status + ").");
   const html = await pageResponse.text();
   const playerMatch = html.match(/data-player-url=["']([^"']+)["']/i);
   if (!playerMatch) throw new Error("No se encontró el reproductor oficial de Telefe.");
   const playerUrl = playerMatch[1].replace(/&amp;/g, "&");
   const parsedPlayerUrl = new URL(playerUrl);
-  if (!["mitelefe.com", "www.mitelefe.com", "dailymotion.com", "www.dailymotion.com"].includes(parsedPlayerUrl.hostname)) {
-    throw new Error("La página devolvió una fuente de video no reconocida.");
+  const host = parsedPlayerUrl.hostname.toLowerCase().replace(/^www\./, "");
+
+  // Telefe can point to a public Dailymotion player. Resolve that public player
+  // through Dailymotion's player metadata endpoint, as Streamlink's plugin does.
+  if (host === "dailymotion.com") {
+    const idMatch = parsedPlayerUrl.pathname.match(/\/(?:embed\/video|video|live)\/([A-Za-z0-9]+)/i);
+    if (!idMatch) throw new Error("No se pudo identificar el video público de Dailymotion.");
+    const metadataUrl = new URL("https://www.dailymotion.com/player/metadata/video/" + encodeURIComponent(idMatch[1]));
+    metadataUrl.searchParams.set("embedder", pageUrl);
+    const metadataResponse = await fetch(metadataUrl, {
+      headers: { "User-Agent": userAgent, "Accept": "application/json", "Referer": pageUrl }
+    });
+    if (!metadataResponse.ok) throw new Error("Dailymotion no entregó los datos del reproductor (HTTP " + metadataResponse.status + ").");
+    const metadata = await metadataResponse.json();
+    if (metadata.error) throw new Error("Dailymotion informó que la transmisión no está disponible.");
+    const qualities = metadata.qualities || {};
+    const entries = Array.isArray(qualities.auto) ? qualities.auto : [];
+    const hlsEntry = entries.find(item => item && item.type === "application/x-mpegURL" && typeof item.url === "string");
+    if (!hlsEntry) throw new Error("Dailymotion no ofreció una variante HLS pública para Telefe.");
+    const hlsUrl = new URL(hlsEntry.url);
+    if (hlsUrl.protocol !== "https:") throw new Error("Dailymotion devolvió una dirección de video no segura.");
+    const check = await fetch(hlsUrl, { method: "HEAD", headers: { "User-Agent": userAgent, "Referer": pageUrl } });
+    if (!check.ok) throw new Error("La playlist pública de Dailymotion no está disponible (HTTP " + check.status + ").");
+    return { url: hlsUrl.toString(), requestHeaders: { "Referer": pageUrl, "User-Agent": userAgent } };
   }
+
+  if (host === "youtube.com" || host === "youtu.be") {
+    throw new Error("Telefe devolvió un reproductor de YouTube; no hay una playlist HLS directa para Stremio.");
+  }
+  if (host !== "mitelefe.com") throw new Error("La página devolvió un reproductor de un dominio no reconocido.");
 
   const headers = {
     "Origin": "https://mitelefe.com",
     "Referer": pageUrl,
     "Content-Type": "application/json",
-    "User-Agent": "Mozilla/5.0 ArgentinaTVAddon/1.0"
+    "User-Agent": userAgent
   };
   const tokenResponse = await fetch("https://mitelefe.com/vidya/tokenize", {
     method: "POST",
@@ -64,12 +92,12 @@ async function resolveTelefeStream() {
     throw new Error("Telefe no devolvió una playlist HLS compatible.");
   }
   const playlistUrl = new URL(hlsUrl);
-  if (!["mdstrm.com", "cdn.mdstrm.com"].some(host => playlistUrl.hostname === host || playlistUrl.hostname.endsWith("." + host))) {
+  if (!["mdstrm.com", "cdn.mdstrm.com"].some(domain => playlistUrl.hostname === domain || playlistUrl.hostname.endsWith("." + domain))) {
     throw new Error("La playlist devuelta no pertenece al proveedor esperado.");
   }
-  const check = await fetch(hlsUrl, { method: "HEAD", headers: { "Origin": headers.Origin, "Referer": headers.Referer, "User-Agent": headers["User-Agent"] } });
+  const check = await fetch(hlsUrl, { method: "HEAD", headers: { "Origin": headers.Origin, "Referer": headers.Referer, "User-Agent": userAgent } });
   if (!check.ok) throw new Error("La playlist de Telefe no está disponible (HTTP " + check.status + ").");
-  return { url: hlsUrl, requestHeaders: { "Origin": headers.Origin, "Referer": headers.Referer, "User-Agent": headers["User-Agent"] } };
+  return { url: hlsUrl, requestHeaders: { "Origin": headers.Origin, "Referer": headers.Referer, "User-Agent": userAgent } };
 }
 
 builder.defineStreamHandler(async ({ type, id }) => {
