@@ -83,7 +83,7 @@ builder.defineStreamHandler(async ({ type, id }) => {
         url: resolved.url,
         name: "Telefe · En vivo",
         description: "Señal oficial de Telefe resuelta dinámicamente.",
-        behaviorHints: { proxyHeaders: { request: resolved.requestHeaders } }
+        behaviorHints: { notWebReady: true, proxyHeaders: { request: resolved.requestHeaders } }
       }] };
     } catch (error) {
       console.error("[Telefe] No se pudo resolver la señal:", error.message);
