@@ -107,12 +107,14 @@ async function resolveTelefeStream() {
     if (!hlsEntry) throw new Error("Dailymotion no ofreció una variante HLS pública para Telefe.");
     const hlsUrl = new URL(hlsEntry.url);
     if (hlsUrl.protocol !== "https:") throw new Error("Dailymotion devolvió una dirección de video no segura.");
+    // Validate with GET rather than HEAD: some HLS CDNs reject HEAD even
+    // when the playlist itself is playable.
     const check = await requestDailymotion(hlsUrl.toString(), {
-      method: "HEAD",
+      method: "GET",
       headers: { "User-Agent": userAgent, "Referer": pageUrl, "Priority": "u=1, i" }
     });
-    if (check.statusCode < 200 || check.statusCode >= 300) {
-      throw new Error("La playlist pública de Dailymotion no está disponible (HTTP " + check.statusCode + ").");
+    if (check.statusCode < 200 || check.statusCode >= 300 || !check.body.includes("#EXTM3U")) {
+      throw new Error("Dailymotion no entregó una playlist HLS reproducible (HTTP " + check.statusCode + ").");
     }
     return { url: hlsUrl.toString(), requestHeaders: { "Referer": pageUrl, "User-Agent": userAgent } };
   }
