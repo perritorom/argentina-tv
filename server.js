@@ -33,6 +33,37 @@ builder.defineMetaHandler(({ type, id }) => {
   } });
 });
 
+function requestDailymotion(url, options = {}) {
+  return new Promise((resolve, reject) => {
+    const https = require("node:https");
+    const agent = new https.Agent({
+      keepAlive: false,
+      secureOptions: require("node:crypto").constants.SSL_OP_NO_TICKET
+    });
+    const request = https.request(url, {
+      method: options.method || "GET",
+      headers: options.headers || {},
+      agent
+    }, response => {
+      const chunks = [];
+      response.on("data", chunk => chunks.push(chunk));
+      response.on("end", () => {
+        agent.destroy();
+        resolve({
+          statusCode: response.statusCode || 0,
+          body: Buffer.concat(chunks).toString("utf8")
+        });
+      });
+    });
+    request.setTimeout(15000, () => request.destroy(new Error("Tiempo de espera agotado al conectar con Dailymotion.")));
+    request.on("error", error => {
+      agent.destroy();
+      reject(error);
+    });
+    request.end();
+  });
+}
+
 async function resolveTelefeStream() {
   const pageUrl = "https://www.mitelefe.com/telefe-en-vivo";
   const userAgent = "Mozilla/5.0 ArgentinaTVAddon/1.0";
@@ -52,11 +83,23 @@ async function resolveTelefeStream() {
     if (!idMatch) throw new Error("No se pudo identificar el video público de Dailymotion.");
     const metadataUrl = new URL("https://www.dailymotion.com/player/metadata/video/" + encodeURIComponent(idMatch[1]));
     metadataUrl.searchParams.set("embedder", pageUrl);
-    const metadataResponse = await fetch(metadataUrl, {
-      headers: { "User-Agent": userAgent, "Accept": "application/json", "Referer": pageUrl }
+    // Dailymotion can reject TLS sessions that use session tickets.
+    // Match the compatibility fix used by Streamlink's public plugin.
+    const dmResponse = await requestDailymotion(metadataUrl.toString(), {
+      method: "GET",
+      headers: {
+        "User-Agent": userAgent,
+        "Accept": "application/json",
+        "Referer": pageUrl,
+        "Priority": "u=1, i"
+      }
     });
-    if (!metadataResponse.ok) throw new Error("Dailymotion no entregó los datos del reproductor (HTTP " + metadataResponse.status + ").");
-    const metadata = await metadataResponse.json();
+    if (dmResponse.statusCode < 200 || dmResponse.statusCode >= 300) {
+      throw new Error("Dailymotion no entregó los datos del reproductor (HTTP " + dmResponse.statusCode + ").");
+    }
+    let metadata;
+    try { metadata = JSON.parse(dmResponse.body); }
+    catch { throw new Error("Dailymotion devolvió datos no válidos para el reproductor."); }
     if (metadata.error) throw new Error("Dailymotion informó que la transmisión no está disponible.");
     const qualities = metadata.qualities || {};
     const entries = Array.isArray(qualities.auto) ? qualities.auto : [];
@@ -64,8 +107,13 @@ async function resolveTelefeStream() {
     if (!hlsEntry) throw new Error("Dailymotion no ofreció una variante HLS pública para Telefe.");
     const hlsUrl = new URL(hlsEntry.url);
     if (hlsUrl.protocol !== "https:") throw new Error("Dailymotion devolvió una dirección de video no segura.");
-    const check = await fetch(hlsUrl, { method: "HEAD", headers: { "User-Agent": userAgent, "Referer": pageUrl } });
-    if (!check.ok) throw new Error("La playlist pública de Dailymotion no está disponible (HTTP " + check.status + ").");
+    const check = await requestDailymotion(hlsUrl.toString(), {
+      method: "HEAD",
+      headers: { "User-Agent": userAgent, "Referer": pageUrl, "Priority": "u=1, i" }
+    });
+    if (check.statusCode < 200 || check.statusCode >= 300) {
+      throw new Error("La playlist pública de Dailymotion no está disponible (HTTP " + check.statusCode + ").");
+    }
     return { url: hlsUrl.toString(), requestHeaders: { "Referer": pageUrl, "User-Agent": userAgent } };
   }
 
