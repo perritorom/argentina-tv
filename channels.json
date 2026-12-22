@@ -23,8 +23,11 @@
     "id": "argentina-tv:telefe",
     "name": "Telefe",
     "poster": "https://placehold.co/300x450?text=Telefe",
-    "description": "Canal de televisión abierta argentino.",
-    "stream": null
+    "description": "Señal oficial de Telefe. La página se abre fuera del reproductor de Stremio.",
+    "stream": {
+      "externalUrl": "https://www.mitelefe.com/telefe-en-vivo",
+      "name": "Telefe · Ver señal oficial"
+    }
   },
   {
     "id": "argentina-tv:eltrece",
